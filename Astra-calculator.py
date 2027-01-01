@@ -32,7 +32,7 @@ window.resizable(False, False) #Makes the window unable to be resized
 #Specifies the frame and label attributes
 frame = tkinter.Frame(window)
 label = tkinter.Label(frame, text="0", font=("Frutiger", 45), background=colour_Picton_Blue, 
-foreground=colour_white, anchor="e")
+foreground=colour_white, anchor="e", width=column_count)
 
 label.grid(row=0, column=0, columnspan=column_count, sticky="we")
 
@@ -54,9 +54,73 @@ for row in range(row_count): #Specifies what each button will look like and assi
 
 frame.pack()
 
-def button_clicked(value):
-    pass
+#A+B, A-B, A*B, A/B
+A = "0"
+operator = None
+B = None
 
+def clear_all():
+     global A, B, operator
+     A = "0"
+     operator = None
+     B = None
+
+def remove_zero_decimal(num):
+    if num % 1 == 0:
+        num = int(num)
+    return str(num)
+
+def button_clicked(value):
+    global right_symbols, top_symbols, label, A, B, operator # All of these variables are now global
+
+    if value in right_symbols:
+         if value == "=":
+              if A is not None and operator is not None:
+                   B = label["text"]
+                   numA = float(A)
+                   numB = float(B)
+
+                   if operator == "+":
+                        label["text"] = remove_zero_decimal(numA + numB)
+                   elif operator == "-":
+                        label["text"] = remove_zero_decimal(numA - numB)
+                   elif operator == "*":
+                        label["text"] = remove_zero_decimal(numA * numB)
+                   elif operator == "/":
+                        label["text"] = remove_zero_decimal(numA / numB)
+
+                   clear_all()
+         elif value in "+-/*":
+              if operator is None:
+                   A = label["text"]
+                   label["text"] = "0"
+                   B = "0"
+
+              operator = value
+
+    elif value in top_symbols:
+         if value == "AC":
+              clear_all()
+              label["text"] = "0"
+
+         elif value == "+/-":
+              result = float(label["text"]) * -1
+              label["text"] = remove_zero_decimal(result)
+
+         elif value == "%":
+              result = float(label["text"]) / 100
+              label["text"] = remove_zero_decimal(result)
+
+    else: #digits or .
+         if value == ".":
+              if value not in label["text"]:
+                   label["text"] += value
+         elif value in "0123456789":
+              if label["text"] == "0":
+                   label["text"] = value
+              else:
+                   label["text"] += value
+                   
 #centers the window
 window.update() #updates the window with the new size dimensions
 window_width = window.winfo_width()
